@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="YouTube Mini">
+  <title>YouTube Mini</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      background-color: #0f0f0f;
+      color: #ffffff;
+      padding-bottom: 30px;
+    }
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #0f0f0f;
+      padding: 10px 12px;
+      border-bottom: 1px solid #272727;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo {
+      font-weight: 800;
+      font-size: 16px;
+      color: #ff2b2b;
+      white-space: nowrap;
+    }
+    .search-input {
+      flex: 1;
+      background: #222222;
+      border: 1px solid #383838;
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      outline: none;
+    }
+    .btn-icon {
+      background: #272727;
+      color: #ffffff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-red {
+      background: #cc0000;
+    }
+    .player-wrap {
+      position: sticky;
+      top: 57px;
+      z-index: 15;
+      background: #000000;
+      width: 100%;
+    }
+    .player-box {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+    }
+    .player-box iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .now-playing {
+      padding: 10px 12px;
+      background: #181818;
+      border-bottom: 1px solid #272727;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .now-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      flex: 1;
+    }
+    .tabs {
+      display: flex;
+      background: #141414;
+      border-bottom: 1px solid #272727;
+    }
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 11px;
+      font-size: 14px;
+      color: #aaaaaa;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      color: #ffffff;
+      border-bottom: 2px solid #ff2b2b;
+    }
+    .list {
+      padding: 10px 12px;
+    }
+    .item {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      background: #181818;
+      border-radius: 10px;
+      overflow: hidden;
+      padding: 8px;
+      align-items: center;
+    }
+    .thumb {
+      width: 128px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #272727;
+      flex-shrink: 0;
+    }
+    .info {
+      flex: 1;
+      min-width: 0;
+    }
+    .title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #f1f1f1;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .channel {
+      font-size: 12px;
+      color: #aaaaaa;
+    }
+    .msg {
+      text-align: center;
+      color: #aaaaaa;
+      padding: 24px 14px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-box {
+      background: #1e1e1e;
+      padding: 20px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 380px;
+    }
+    .modal-box h3 { margin-bottom: 10px; font-size: 16px; }
+    .modal-box p { font-size: 13px; color: #bbb; margin-bottom: 12px; line-height: 1.4; }
+    .modal-box input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background: #111;
+      color: #fff;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">▶ YT Mini</div>
+    <input id="searchInput" class="search-input" type="text" placeholder="Tìm video hoặc dán link YouTube...">
+    <button class="btn-icon btn-red" onclick="handleSearch()">Tìm</button>
+    <button class="btn-icon" onclick="openSettings()">⚙️</button>
+  </div>
+
+  <div class="player-wrap" id="playerWrap" style="display:none;">
+    <div class="player-box">
+      <iframe id="ytFrame" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <div class="now-playing">
+      <div class="now-title" id="nowTitle">Đang phát...</div>
+      <button class="btn-icon" onclick="saveCurrentVideo()">❤️ Lưu</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" id="tabSearch" onclick="switchTab('search')">Kết quả tìm kiếm</div>
+    <div class="tab" id="tabSaved" onclick="switchTab('saved')">Đã lưu (<span id="savedCount">0</span>)</div>
+  </div>
+
+  <div id="resultsList" class="list">
+    <div class="msg">Nhập tên video để tìm (cần API Key trong ⚙️) hoặc dán trực tiếp link YouTube vào ô phía trên để xem ngay.</div>
+  </div>
+
+  <div id="savedList" class="list" style="display:none;"></div>
+
+  <div class="modal" id="settingsModal">
+    <div class="modal-box">
+      <h3>Cài đặt YouTube API Key</h3>
+      <p>Nhập YouTube Data API v3 Key miễn phí để tìm kiếm trực tiếp theo tên video (không bắt buộc nếu chỉ dán link).</p>
+      <input type="text" id="apiKeyInput" placeholder="Dán API Key vào đây...">
+      <div class="modal-actions">
+        <button class="btn-icon" onclick="closeSettings()">Đóng</button>
+        <button class="btn-icon btn-red" onclick="saveApiKey()">Lưu Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var currentVideo = null;
+    var savedVideos = [];
+
+    try {
+      var raw = localStorage.getItem('yt_mini_saved');
+      if (raw) savedVideos = JSON.parse(raw);
+    } catch (e) {}
+    updateSavedUI();
+
+    document.getElementById('searchInput').addEventListener('keypress', function(e) {
+      if (e.keyCode === 13) handleSearch();
+    });
+
+    function extractVideoId(url) {
+      var regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=|shorts\/)([^#\&\?]*).*/;
+      var match = url.match(regExp);
+      if (match && match[2].length === 11) {
+        return match[2];
+      }
+      return null;
+    }
+
+    function playVideo(id, title, thumb) {
+      currentVideo = { id: id, title: title || ('Video ' + id), thumb: thumb || ('https://i.ytimg.com/vi/' + id + '/mqdefault.jpg') };
+      document.getElementById('playerWrap').style.display = 'block';
+      document.getElementById('nowTitle').innerText = currentVideo.title;
+      document.getElementById('ytFrame').src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0';
+      window.scrollTo(0, 0);
+    }
+
+    function handleSearch() {
+      var q = document.getElementById('searchInput').value.trim();
+      if (!q) return;
+
+      var directId = extractVideoId(q);
+      if (directId) {
+        playVideo(directId, 'Video từ link YouTube', 'https://i.ytimg.com/vi/' + directId + '/mqdefault.jpg');
+        return;
+      }
+
+      var apiKey = localStorage.getItem('yt_mini_api_key') || '';
+      if (!apiKey) {
+        alert('Chưa có YouTube API Key! Hãy bấm nút ⚙️ ở góc trên để nhập Key, hoặc dán trực tiếp link YouTube vào ô tìm kiếm.');
+        return;
+      }
+
+      switchTab('search');
+      var listEl = document.getElementById('resultsList');
+      listEl.innerHTML = '<div class="msg">Đang tìm kiếm...</div>';
+
+      var url = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=15&q=' + encodeURIComponent(q) + '&key=' + encodeURIComponent(apiKey);
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', url, true);
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+          if (xhr.status === 200) {
+            var data = JSON.parse(xhr.responseText);
+            renderResults(data.items || []);
+          } else {
+            listEl.innerHTML = '<div class="msg">Lỗi tìm kiếm (Mã ' + xhr.status + '). Kiểm tra lại API Key trong ⚙️.</div>';
+          }
+        }
+      };
+      xhr.send();
+    }
+
+    function renderResults(items) {
+      var listEl = document.getElementById('resultsList');
+      if (items.length === 0) {
+        listEl.innerHTML = '<div class="msg">Không tìm thấy video nào.</div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var vid = it.id.videoId;
+        var title = it.snippet.title;
+        var channel = it.snippet.channelTitle;
+        var thumb = it.snippet.thumbnails.medium.url;
+        html += '<div class="item" onclick="playVideo(\'' + vid + '\', \'' + escapeJs(title) + '\', \'' + thumb + '\')">';
+        html += '<img class="thumb" src="' + thumb + '">';
+        html += '<div class="info"><div class="title">' + escapeHtml(title) + '</div><div class="channel">' + escapeHtml(channel) + '</div></div>';
+        html += '</div>';
+      }
+      listEl.innerHTML = html;
+    }
+
+    function saveCurrentVideo() {
+      if (!currentVideo) return;
+      for (var i = 0; i < savedVideos.length; i++) {
+        if (savedVideos[i].id === currentVideo.id) {
+          alert('Video này đã có trong mục Đã lưu!');
+          return;
+        }
+      }
+      savedVideos.unshift(currentVideo);
+      localStorage.setItem('yt_mini_saved', JSON.stringify(savedVideos));
+      updateSavedUI();
+      alert('Đã lưu video!');
+    }
+
+    function removeSaved(id, e) {
+      if (e) e.stopPropagation();
+      var next = [];
+      for (var i = 0; i < savedVideos.length; i++) {
+        if (savedVideos[i].id !== id) next.push(savedVideos[i]);
+      }
+      savedVideos = next;
+      localStorage.setItem('yt_mini_saved', JSON.stringify(savedVideos));
+      updateSavedUI();
+    }
+
+    function updateSavedUI() {
+      document.getElementById('savedCount').innerText = savedVideos.length;
+      var el = document.getElementById('savedList');
+      if (savedVideos.length === 0) {
+        el.innerHTML = '<div class="msg">Chưa có video nào được lưu.</div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < savedVideos.length; i++) {
+        var v = savedVideos[i];
+        html += '<div class="item" onclick="playVideo(\'' + v.id + '\', \'' + escapeJs(v.title) + '\', \'' + v.thumb + '\')">';
+        html += '<img class="thumb" src="' + v.thumb + '">';
+        html += '<div class="info"><div class="title">' + escapeHtml(v.title) + '</div></div>';
+        html += '<button class="btn-icon" onclick="removeSaved(\'' + v.id + '\', event)">Xóa</button>';
+        html += '</div>';
+      }
+      el.innerHTML = html;
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabSearch').className = tab === 'search' ? 'tab active' : 'tab';
+      document.getElementById('tabSaved').className = tab === 'saved' ? 'tab active' : 'tab';
+      document.getElementById('resultsList').style.display = tab === 'search' ? 'block' : 'none';
+      document.getElementById('savedList').style.display = tab === 'saved' ? 'block' : 'none';
+    }
+
+    function openSettings() {
+      document.getElementById('apiKeyInput').value = localStorage.getItem('yt_mini_api_key') || '';
+      document.getElementById('settingsModal').style.display = 'flex';
+    }
+    function closeSettings() {
+      document.getElementById('settingsModal').style.display = 'none';
+    }
+    function saveApiKey() {
+      var k = document.getElementById('apiKeyInput').value.trim();
+      localStorage.setItem('yt_mini_api_key', k);
+      closeSettings();
+      alert('Đã lưu API Key!');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function escapeJs(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, ' ');
+    }
+  </script>
+</body>
+</html>
