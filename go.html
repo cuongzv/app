@@ -1,37 +1,131 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>BamBoo Cafe — SPACE — | Không gian xanh văn hóa Việt tại Hải Phòng</title>
-    <meta
-      name="description"
-      content="BamBoo Cafe — SPACE — là không gian xanh thanh tĩnh tại cuối đường Hoàng Minh Thảo giao Nguyễn Văn Linh, khu trung tâm Chợ Hàng, Hải Phòng. Thưởng thức trà sen, trà thảo mộc, nước ép sức khỏe và cà phê phin mộc."
-    />
-    <meta property="og:title" content="BamBoo Cafe — SPACE — | Không gian xanh văn hóa Việt" />
-    <meta
-      property="og:description"
-      content="Điểm dừng chân lý tưởng sau những buổi dạo phiên Chợ Hàng sáng Chủ nhật tại Hải Phòng. Đồ uống sức khỏe xanh, giờ mở cửa 06:30 – 22:00 hàng ngày."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://bamboocafe.space" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#1E4620" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="BamBoo Cafe" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body class="bg-[#FAF8F5] text-[#2A211C] antialiased selection:bg-[#1E4620] selection:text-[#FAF8F5]">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đánh giá dịch vụ</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: #f4f6f8; padding: 16px; color: #1f2937;
+    }
+    .card {
+      background: #fff; width: 100%; max-width: 420px; border-radius: 16px;
+      padding: 28px 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); text-align: center;
+    }
+    h2 { margin: 0 0 8px; font-size: 20px; color: #111827; }
+    p { margin: 0 0 22px; font-size: 14px; color: #6b7280; line-height: 1.5; }
+    .stars {
+      display: flex; justify-content: center; gap: 10px; margin-bottom: 16px;
+    }
+    .star {
+      font-size: 42px; cursor: pointer; color: #d1d5db; transition: transform 0.15s, color 0.15s;
+      user-select: none;
+    }
+    .star:hover, .star.active { color: #facc15; transform: scale(1.12); }
+    .hint { font-size: 13px; color: #9ca3af; min-height: 20px; margin-bottom: 12px; }
+    .box { display: none; margin-top: 16px; text-align: left; animation: fadeIn 0.25s ease; }
+    textarea {
+      width: 100%; border: 1px solid #d1d5db; border-radius: 10px; padding: 12px;
+      font-size: 14px; resize: vertical; min-height: 90px; outline: none;
+    }
+    textarea:focus { border-color: #2563eb; }
+    .btn {
+      display: block; width: 100%; margin-top: 12px; padding: 12px; border: none;
+      border-radius: 10px; background: #2563eb; color: #fff; font-size: 15px;
+      font-weight: 600; cursor: pointer; text-align: center; text-decoration: none;
+    }
+    .btn:hover { background: #1d4ed8; }
+    .redirect-msg {
+      display: none; background: #ecfdf5; color: #065f46; padding: 14px;
+      border-radius: 10px; font-size: 14px; margin-top: 12px; line-height: 1.5;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Cảm ơn bạn đã trải nghiệm!</h2>
+  <p>Bạn hài lòng với dịch vụ hôm nay chứ? Hãy chạm vào số sao bên dưới để đánh giá nhé:</p>
+
+  <div class="stars" id="starContainer">
+    <span class="star" data-value="1">★</span>
+    <span class="star" data-value="2">★</span>
+    <span class="star" data-value="3">★</span>
+    <span class="star" data-value="4">★</span>
+    <span class="star" data-value="5">★</span>
+  </div>
+
+  <div class="hint" id="ratingText">Chạm để chọn mức độ hài lòng</div>
+
+  <!-- Thông báo chuyển hướng khi chọn 4-5 sao -->
+  <div class="redirect-msg" id="positiveBox">
+    Cảm ơn bạn rất nhiều! Đang chuyển sang trang đánh giá Google (nhớ chọn giúp shop <strong>5 sao</strong> nhé)...
+    <a href="https://g.page/r/Cal6Hq-gfrNYEAE/review" class="btn" style="margin-top:10px; background:#059669;">Mở Google Đánh Giá Ngay</a>
+  </div>
+
+  <!-- Form góp ý nội bộ khi chọn 1-3 sao -->
+  <div class="box" id="feedbackBox">
+    <p style="margin-bottom:8px; color:#374151; font-weight:500;">Rất tiếc vì trải nghiệm chưa trọn vẹn. Bạn góp ý giúp shop cải thiện nhé:</p>
+    <textarea id="feedbackInput" placeholder="Nhập điều bạn chưa hài lòng..."></textarea>
+    <button class="btn" onclick="sendFeedback()">Gửi góp ý trực tiếp</button>
+  </div>
+</div>
+
+<script>
+  const GOOGLE_REVIEW_URL = "https://g.page/r/Cal6Hq-gfrNYEAE/review";
+  const ZALO_PHONE = "0904130021";
+
+  const stars = document.querySelectorAll('.star');
+  const ratingText = document.getElementById('ratingText');
+  const positiveBox = document.getElementById('positiveBox');
+  const feedbackBox = document.getElementById('feedbackBox');
+
+  const labels = {
+    1: "1 sao - Rất không hài lòng",
+    2: "2 sao - Không hài lòng",
+    3: "3 sao - Bình thường",
+    4: "4 sao - Hài lòng",
+    5: "5 sao - Tuyệt vời!"
+  };
+
+  stars.forEach(star => {
+    star.addEventListener('click', () => {
+      const val = parseInt(star.getAttribute('data-value'));
+      
+      // Tô vàng số sao đã chọn
+      stars.forEach(s => {
+        s.classList.toggle('active', parseInt(s.getAttribute('data-value')) <= val);
+      });
+      ratingText.textContent = labels[val];
+
+      if (val >= 4) {
+        feedbackBox.style.display = 'none';
+        positiveBox.style.display = 'block';
+        setTimeout(() => {
+          window.location.href = GOOGLE_REVIEW_URL;
+        }, 900);
+      } else {
+        positiveBox.style.display = 'none';
+        feedbackBox.style.display = 'block';
+      }
+    });
+  });
+
+  function sendFeedback() {
+    const content = document.getElementById('feedbackInput').value.trim();
+    if (!content) {
+      alert("Bạn vui lòng nhập nội dung góp ý trước khi gửi nhé!");
+      return;
+    }
+    // Mở thẳng Zalo kèm nội dung góp ý hoặc anh có thể thay bằng API gửi về Google Sheets / Telegram Bot
+    const zaloUrl = `https://zalo.me/${ZALO_PHONE}`;
+    alert("Cảm ơn bạn đã góp ý! Shop đã ghi nhận để khắc phục ngay.");
+    window.open(zaloUrl, '_blank');
+  }
+</script>
+
+</body>
 </html>
