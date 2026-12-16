@@ -8,17 +8,17 @@
     window.onload = function() {
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
       const webReviewUrl = "https://search.google.com/local/writereview?placeid=ChIJyb-tmPN6SjERqXoer6B-s1g";
-      const iosAppUrl = "comgooglemaps://?q=place_id:ChIJyb-tmPN6SjERqXoer6B-s1g";
+      const iosAppUrl = "comgooglemaps://?q=" + encodeURIComponent("Zippo Hải Phòng, 35 Lê Đại Hành, Hồng Bàng, Hải Phòng");
 
       if (isIOS) {
-        // Thử bật thẳng app Google Maps trên iPhone
+        // Mở thẳng app Google Maps tới đúng địa chỉ Zippo Hải Phòng
         window.location.href = iosAppUrl;
-        // Nếu máy chưa cài Google Maps, sau 1.2 giây tự chuyển sang link web dự phòng
+        // Dự phòng nếu máy chưa cài app Google Maps
         setTimeout(function() {
           window.location.href = webReviewUrl;
         }, 1200);
       } else {
-        // Android tự mở thẳng bảng đánh giá trong app Google Maps
+        // Android mở thẳng bảng đánh giá trong app Google Maps
         window.location.href = webReviewUrl;
       }
     };
